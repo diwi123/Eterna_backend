@@ -1,0 +1,39 @@
+{
+    "info": {
+        "_postman_id": "solana-dex-engine",
+        "name": "Solana DEX Engine",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Execute Order",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"amount\": 100\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:3000/api/orders/execute",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "3000",
+                    "path": [
+                        "api",
+                        "orders",
+                        "execute"
+                    ]
+                }
+            },
+            "response": []
+        }
+    ]
+}
