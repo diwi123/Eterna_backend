@@ -57,7 +57,7 @@ npm install
 The project uses a `.env` file for configuration. One has been created for you, but ensure it contains:
 ```env
 PORT=3000
-DATABASE_URL="postgresql://postgres:Wifipass@5419@localhost:5432/order_engine?schema=public"
+DATABASE_URL="postgresql://postgres:<password>@localhost:5432/order_engine?schema=public"
 REDIS_HOST="localhost"
 REDIS_PORT="6379"
 ```
