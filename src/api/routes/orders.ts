@@ -88,4 +88,49 @@ export async function orderRoutes(fastify: FastifyInstance) {
             console.error('Error fetching initial order status:', error);
         }
     });
+
+    fastify.get('/execute', { websocket: true }, (connection: any, req: FastifyRequest) => {
+        console.log('Client connected to /execute WebSocket');
+
+        connection.socket.on('message', async (message: any) => {
+            try {
+                const rawData = message.toString();
+                console.log('Received message:', rawData);
+                const data = JSON.parse(rawData);
+
+                // Allow passthrough of other fields, just validate amount for now
+                const payload = orderSchema.safeParse(data);
+
+                if (!payload.success) {
+                    connection.socket.send(JSON.stringify({
+                        status: 'error',
+                        error: 'Invalid payload',
+                        details: payload.error
+                    }));
+                    return;
+                }
+
+                const { amount } = payload.data;
+                const order = await orderService.createOrder(amount);
+
+                // Register the socket for this order
+                socketManager.addConnection(order.id, connection.socket);
+
+                // Send immediate confirmation
+                // We manually send this because the one in createOrder might happen before we register the socket
+                connection.socket.send(JSON.stringify({
+                    orderId: order.id,
+                    status: 'pending',
+                    message: 'Order received'
+                }));
+
+            } catch (error: any) {
+                console.error('WebSocket error:', error);
+                connection.socket.send(JSON.stringify({
+                    status: 'error',
+                    error: error.message || 'Internal server error'
+                }));
+            }
+        });
+    });
 }
